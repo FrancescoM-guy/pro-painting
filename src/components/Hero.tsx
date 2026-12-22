@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import heroImage from "@/assets/hero-painting.jpg";
+import { businessContact } from "@/lib/business";
 
 export const Hero = () => {
   const scrollToContact = () => {
@@ -41,7 +42,7 @@ export const Hero = () => {
               variant="outline"
               className="text-lg bg-primary-foreground/10 border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground"
             >
-              <a href="tel:7342915619">734-709-2902</a>
+              <a href={businessContact.phoneHref}>{businessContact.phone}</a>
             </Button>
           </div>
         </div>

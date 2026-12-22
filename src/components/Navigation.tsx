@@ -1,18 +1,31 @@
 import { Button } from "@/components/ui/button";
-import { Link, useLocation } from "react-router-dom";
-import { Menu, X, PaintBucket } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Menu, X, PaintBucket, ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { serviceLinks } from "@/lib/business";
+
+const ServicesMenu = ({ onNavigate }: { onNavigate?: () => void }) => (
+  <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <Button variant="ghost" className="text-muted-foreground px-0 hover:bg-transparent hover:text-primary">
+        Services <ChevronDown className="h-4 w-4" />
+      </Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="start" className="w-56">
+      {serviceLinks.map((service) => (
+        <DropdownMenuItem key={service.link} asChild className="min-h-11 cursor-pointer">
+          <Link to={service.link} onClick={onNavigate}>{service.title}</Link>
+        </DropdownMenuItem>
+      ))}
+    </DropdownMenuContent>
+  </DropdownMenu>
+);
 
 export const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const location = useLocation();
-
-  const goToSection = (id: "services" | "contact") => {
-    if (location.pathname === "/") {
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-    } else {
-      window.location.href = `/#${id}`;
-    }
+  const goToContact = () => {
+    document.getElementById("contact")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     setIsOpen(false);
   };
 
@@ -29,20 +42,20 @@ export const Navigation = () => {
             <Link to="/" className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
               Home
             </Link>
-            <button onClick={() => goToSection("services")} className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
-              Services
-            </button>
-            <Button onClick={() => goToSection("contact")}>Get Quote</Button>
+            <ServicesMenu />
+            <Button onClick={goToContact}>Get Quote</Button>
           </div>
 
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             className="lg:hidden p-2"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle menu"
             aria-expanded={isOpen}
           >
             {isOpen ? <X className="h-6 w-6 text-foreground" /> : <Menu className="h-6 w-6 text-foreground" />}
-          </button>
+          </Button>
         </div>
 
         {isOpen && (
@@ -50,13 +63,8 @@ export const Navigation = () => {
             <Link to="/" onClick={() => setIsOpen(false)} className="block py-2 text-sm font-medium text-muted-foreground">
               Home
             </Link>
-            <button onClick={() => goToSection("services")} className="block py-2 text-sm font-medium text-muted-foreground">
-              Services
-            </button>
-            <Link to="/help" onClick={() => setIsOpen(false)} className="block py-2 text-sm font-medium text-muted-foreground">
-              AI Help
-            </Link>
-            <Button onClick={() => goToSection("contact")} className="w-full">Get Quote</Button>
+            <div><ServicesMenu onNavigate={() => setIsOpen(false)} /></div>
+            <Button onClick={goToContact} className="w-full">Get Quote</Button>
           </div>
         )}
       </div>

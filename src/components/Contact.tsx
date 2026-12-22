@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { businessContact, createQuoteEmail } from "@/lib/business";
 
 export const Contact = () => {
   const { toast } = useToast();
@@ -17,11 +18,11 @@ export const Contact = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    window.location.href = createQuoteEmail(formData);
     toast({
-      title: "Thank you for your message!",
-      description: "We'll get back to you as soon as possible.",
+      title: "Your quote email is ready",
+      description: "Send it from your email app to request your free quote. Your details remain here if you need them.",
     });
-    setFormData({ name: "", email: "", phone: "", message: "" });
   };
 
   return (
@@ -93,7 +94,7 @@ export const Contact = () => {
                 </div>
                 <div>
                   <h3 className="font-semibold text-card-foreground mb-1">Phone</h3>
-                  <a href="tel:7342915619" className="text-muted-foreground hover:text-primary">734-709-2902</a>
+                  <a href={businessContact.phoneHref} className="text-muted-foreground hover:text-primary">{businessContact.phone}</a>
                 </div>
               </CardContent>
             </Card>
@@ -105,7 +106,7 @@ export const Contact = () => {
                 </div>
                 <div>
                   <h3 className="font-semibold text-card-foreground mb-1">Email</h3>
-                  <a href="mailto:Hikid1330@gmail.com" className="text-muted-foreground hover:text-primary break-all">Hikid1330@gmail.com</a>
+                  <a href={businessContact.emailHref} className="text-muted-foreground hover:text-primary break-all">{businessContact.email}</a>
                 </div>
               </CardContent>
             </Card>
