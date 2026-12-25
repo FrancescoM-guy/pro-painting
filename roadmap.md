@@ -2,7 +2,8 @@
 
 - [x] Update business phone and email links across every page without changing existing branding or content
 - [x] Add a selectable Services dropdown containing all five existing services on desktop, tablet, and mobile
-- [x] Repair quote submission and verify quote destinations on every page (opens a ready-to-send email; customer sends it)
+- [x] Save quote requests privately and email them to the business through Resend
+- [x] Verify quote success, email failure recovery, duplicate prevention, and existing pages
 - [x] Check all existing pages, links, images, and mobile navigation for regressions
 
 ## Earlier requests (deferred; outside this targeted update)

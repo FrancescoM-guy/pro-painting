@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { businessContact, createQuoteEmail, serviceLinks } from "./business";
+import { businessContact, serviceLinks } from "./business";
 
 describe("website-wide customer contact", () => {
   test("uses the requested business phone for tap-to-call", () => {
@@ -14,12 +14,5 @@ describe("website-wide customer contact", () => {
     expect(serviceLinks.map((service) => service.link)).toEqual([
       "/interior-painting", "/exterior-painting", "/power-washing", "/gutter-cleaning", "/carpentry",
     ]);
-  });
-  test("addresses quote requests correctly and preserves all customer details", () => {
-    const link = createQuoteEmail({ name: "Jordan Lee", email: "jordan@example.com", phone: "734-555-0123", message: "Paint bedroom & trim\nTwo rooms" });
-    expect(link.split("?")[0]).toBe("mailto:a2acclaimedpainting85@gmail.com");
-    const params = new URLSearchParams(link.split("?")[1]);
-    expect(params.get("subject")).toBe("Free quote request from Jordan Lee");
-    expect(params.get("body")).toBe("Name: Jordan Lee\nEmail: jordan@example.com\nPhone: 734-555-0123\n\nProject details:\nPaint bedroom & trim\nTwo rooms");
   });
 });

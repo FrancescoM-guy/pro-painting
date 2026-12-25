@@ -3,26 +3,88 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Mail, Phone, MapPin } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { FunctionsHttpError } from "@supabase/supabase-js";
 import { useToast } from "@/hooks/use-toast";
-import { businessContact, createQuoteEmail } from "@/lib/business";
+import { supabase } from "@/integrations/supabase/client";
+import { businessContact } from "@/lib/business";
+import { emptyQuoteForm, quoteFormSchema, type QuoteFormData } from "@/lib/quote";
 
 export const Contact = () => {
   const { toast } = useToast();
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    message: "",
-  });
+  const [formData, setFormData] = useState<QuoteFormData>(emptyQuoteForm);
+  const [website, setWebsite] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const requestId = useRef(crypto.randomUUID());
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    window.location.href = createQuoteEmail(formData);
-    toast({
-      title: "Your quote email is ready",
-      description: "Send it from your email app to request your free quote. Your details remain here if you need them.",
-    });
+    if (isSubmitting) return;
+
+    const parsed = quoteFormSchema.safeParse(formData);
+    if (!parsed.success) {
+      toast({
+        title: "Please check your details",
+        description: parsed.error.issues[0]?.message ?? "Please complete every field.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("submit-quote", {
+        body: {
+          requestId: requestId.current,
+          ...parsed.data,
+          website,
+          sourcePage: window.location.pathname,
+        },
+      });
+
+      let result = data;
+      if (error) {
+        if (error instanceof FunctionsHttpError) {
+          result = await error.context.json().catch(() => null);
+        }
+        if (!result) {
+          result = { success: false, saved: false, error: error.message };
+        }
+      }
+
+      if (result?.success) {
+        toast({
+          title: "Quote request sent",
+          description: "Thank you. Your request has been sent to Acclaimed Painting.",
+        });
+        setFormData(emptyQuoteForm);
+        setWebsite("");
+        requestId.current = crypto.randomUUID();
+        return;
+      }
+
+      if (result?.saved) {
+        toast({
+          title: "Quote request saved",
+          description: result.error ?? "Your details were saved, but the email notification could not be sent. Please try again.",
+        });
+        return;
+      }
+
+      toast({
+        title: "Could not submit quote",
+        description: result?.error ?? "Please try again or call us.",
+        variant: "destructive",
+      });
+    } catch {
+      toast({
+        title: "Could not submit quote",
+        description: "Your details are still here. Please try again or call us.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -41,6 +103,18 @@ export const Contact = () => {
           <Card className="border-none shadow-lg">
             <CardContent className="p-8">
               <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="quote-website">Website</label>
+                  <input
+                    id="quote-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                  />
+                </div>
                 <Input
                   placeholder="Your Name"
                   aria-label="Your name"
@@ -79,8 +153,8 @@ export const Contact = () => {
                   maxLength={2000}
                   className="min-h-[150px] resize-none"
                 />
-                <Button type="submit" size="lg" className="w-full">
-                  Request Free Quote
+                <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+                  {isSubmitting ? "Sending..." : "Request Free Quote"}
                 </Button>
               </form>
             </CardContent>
